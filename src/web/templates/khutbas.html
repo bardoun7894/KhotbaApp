@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}الخطب{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">الخطب</h2>
+
+{% if request.query_params.get('deleted') %}
+<div class="alert alert-warning alert-dismissible fade show">
+    <i class="bi bi-trash me-2"></i> تم حذف الخطبة
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if khutbas %}
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>التاريخ</th>
+                    <th>العنوان</th>
+                    <th>الحالة</th>
+                    <th>عدد الترجمات</th>
+                    <th>تاريخ الإنشاء</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for khutba in khutbas %}
+                <tr>
+                    <td>{{ khutba.date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ khutba.title_ar[:50] }}{% if khutba.title_ar|length > 50 %}...{% endif %}</td>
+                    <td>
+                        {% if khutba.status.value == 'published' %}
+                        <span class="badge badge-published">منشورة</span>
+                        {% else %}
+                        <span class="badge badge-draft">مسودة</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ khutba.translations|length }}</td>
+                    <td>{{ khutba.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <a href="/khutbas/{{ khutba.id }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i> عرض
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-journal-x" style="font-size: 48px;"></i>
+            <p class="mt-3">لا توجد خطب بعد</p>
+            <p class="small">أضف خطب جديدة من خلال البوت على تيليجرام</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}الخطباء{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>الخطباء</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addKhatibModal">
+        <i class="bi bi-plus-lg me-2"></i> إضافة خطيب
+    </button>
+</div>
+
+{% if request.query_params.get('added') %}
+<div class="alert alert-success alert-dismissible fade show">
+    <i class="bi bi-check-circle me-2"></i> تمت إضافة الخطيب بنجاح
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+{% if request.query_params.get('removed') %}
+<div class="alert alert-warning alert-dismissible fade show">
+    <i class="bi bi-trash me-2"></i> تمت إزالة الخطيب
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+{% if request.query_params.get('error') == 'env' %}
+<div class="alert alert-danger alert-dismissible fade show">
+    <i class="bi bi-exclamation-triangle me-2"></i> لا يمكن إزالة الخطباء المسجلين في إعدادات النظام
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if khatibs %}
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>معرف تيليجرام</th>
+                    <th>اسم المستخدم</th>
+                    <th>المصدر</th>
+                    <th>تاريخ الإضافة</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for khatib in khatibs %}
+                <tr>
+                    <td>
+                        {{ khatib.name }}
+                        {% if khatib.is_super %}
+                        <span class="badge bg-warning text-dark">مدير</span>
+                        {% endif %}
+                    </td>
+                    <td><code>{{ khatib.telegram_user_id }}</code></td>
+                    <td>
+                        {% if khatib.username %}
+                        @{{ khatib.username }}
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if khatib.from_env %}
+                        <span class="badge bg-secondary">إعدادات النظام</span>
+                        {% else %}
+                        <span class="badge bg-info">قاعدة البيانات</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if khatib.added_at %}
+                        {{ khatib.added_at.strftime('%Y-%m-%d') }}
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if not khatib.from_env %}
+                        <form action="/khatibs/remove/{{ khatib.telegram_user_id }}" method="POST" class="d-inline"
+                              onsubmit="return confirm('هل أنت متأكد من إزالة هذا الخطيب؟')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted" title="لا يمكن إزالة الخطباء من إعدادات النظام">
+                            <i class="bi bi-lock"></i>
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-people" style="font-size: 48px;"></i>
+            <p class="mt-3">لا يوجد خطباء مسجلين</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Add Khatib Modal -->
+<div class="modal fade" id="addKhatibModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">إضافة خطيب جديد</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/khatibs/add" method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">معرف تيليجرام (User ID)</label>
+                        <input type="number" name="telegram_id" class="form-control" required
+                               placeholder="مثال: 123456789">
+                        <small class="text-muted">يمكن للمستخدم معرفة معرفه من @userinfobot</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">الاسم</label>
+                        <input type="text" name="name" class="form-control" required
+                               placeholder="اسم الخطيب">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">اسم المستخدم (اختياري)</label>
+                        <input type="text" name="username" class="form-control"
+                               placeholder="بدون @">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">إضافة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
