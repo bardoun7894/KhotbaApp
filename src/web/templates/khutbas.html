@@ -3,46 +3,84 @@
 {% block title %}الخطب{% endblock %}
 
 {% block content %}
-<h2 class="mb-4">الخطب</h2>
-
-{% if request.query_params.get('deleted') %}
-<div class="alert alert-warning alert-dismissible fade show">
-    <i class="bi bi-trash me-2"></i> تم حذف الخطبة
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+<div class="mb-8 flex justify-between items-center">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">أرشيف الخطب</h1>
+        <p class="text-gray-600">عرض وإدارة جميع خطب الجمعة</p>
+    </div>
+    <button onclick="document.getElementById('addKhutbaModal').classList.remove('hidden')"
+        class="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors duration-200 flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        إضافة خطبة جديدة
+    </button>
 </div>
-{% endif %}
 
-<div class="card">
-    <div class="card-body p-0">
+<!-- Search/Filter (Future enhancement) -->
+
+<!-- Khutbas List -->
+<div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+    <div class="overflow-x-auto">
         {% if khutbas %}
-        <table class="table table-hover mb-0">
-            <thead>
+        <table class="w-full">
+            <thead class="bg-gray-50">
                 <tr>
-                    <th>التاريخ</th>
-                    <th>العنوان</th>
-                    <th>الحالة</th>
-                    <th>عدد الترجمات</th>
-                    <th>تاريخ الإنشاء</th>
-                    <th></th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        التاريخ</th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        العنوان</th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">المسجد
+                    </th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">الحالة
+                    </th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        إجراءات</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-gray-200">
                 {% for khutba in khutbas %}
-                <tr>
-                    <td>{{ khutba.date.strftime('%Y-%m-%d') }}</td>
-                    <td>{{ khutba.title_ar[:50] }}{% if khutba.title_ar|length > 50 %}...{% endif %}</td>
-                    <td>
-                        {% if khutba.status.value == 'published' %}
-                        <span class="badge badge-published">منشورة</span>
+                <tr class="hover:bg-gray-50 transition-colors duration-150">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                        {{ khutba.date | hijri_date }}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-900 font-medium">
+                        {{ khutba.title_ar[:80] }}{% if khutba.title_ar|length > 80 %}...{% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-600">
+                        {% if khutba.mosque %}
+                        <span
+                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                            {{ khutba.mosque.name }}
+                        </span>
                         {% else %}
-                        <span class="badge badge-draft">مسودة</span>
+                        <span class="text-gray-400">-</span>
                         {% endif %}
                     </td>
-                    <td>{{ khutba.translations|length }}</td>
-                    <td>{{ khutba.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
-                    <td>
-                        <a href="/khutbas/{{ khutba.id }}" class="btn btn-sm btn-outline-primary">
-                            <i class="bi bi-eye"></i> عرض
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        {% if khutba.status.value == 'published' %}
+                        <span
+                            class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                            منشورة
+                        </span>
+                        {% else %}
+                        <span
+                            class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                            مسودة
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <a href="/khutbas/{{ khutba.id }}"
+                            class="inline-flex items-center px-3 py-2 bg-teal-100 text-teal-700 rounded-lg hover:bg-teal-200 transition-colors duration-200">
+                            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                                </path>
+                            </svg>
+                            عرض التفاصيل
                         </a>
                     </td>
                 </tr>
@@ -50,12 +88,70 @@
             </tbody>
         </table>
         {% else %}
-        <div class="text-center py-5 text-muted">
-            <i class="bi bi-journal-x" style="font-size: 48px;"></i>
-            <p class="mt-3">لا توجد خطب بعد</p>
-            <p class="small">أضف خطب جديدة من خلال البوت على تيليجرام</p>
+        <div class="text-center py-16">
+            <svg class="mx-auto w-16 h-16 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                </path>
+            </svg>
+            <p class="text-gray-500 text-lg">لا توجد خطب في الأرشيف</p>
         </div>
         {% endif %}
     </div>
 </div>
+
+<!-- Add Khutba Modal -->
+<div id="addKhutbaModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-10 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
+        <div class="mt-3">
+            <h3 class="text-xl font-bold text-gray-900 mb-6 border-b pb-4">إضافة خطبة جديدة</h3>
+            <form action="/khutbas/add" method="POST">
+                <div class="grid grid-cols-1 gap-6">
+                    <div>
+                        <label class="block text-gray-700 text-sm font-bold mb-2">عنوان الخطبة</label>
+                        <input type="text" name="title" required
+                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                            placeholder="مثال: فضل الصبر">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 text-sm font-bold mb-2">تاريخ الخطبة</label>
+                        <input type="date" name="date" required value="{{ date_today }}"
+                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 text-sm font-bold mb-2">نص الخطبة</label>
+                        <textarea name="text" required rows="10"
+                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 font-arabic-classic text-lg"
+                            placeholder="اكتب نص الخطبة هنا..."></textarea>
+                        <p class="text-gray-500 text-xs mt-1">سيقوم الذكاء الاصطناعي بتوليد الملخص والترجمات تلقائياً.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 mt-8 pt-4 border-t">
+                    <button type="button" onclick="document.getElementById('addKhutbaModal').classList.add('hidden')"
+                        class="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium">إلغاء</button>
+                    <button type="submit"
+                        class="px-6 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 font-bold flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        إنشاء ومعالجة بالذكاء الاصطناعي
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Simple date initialization if needed, though HTML5 date input handles manual entry well
+    // Adding today's date as default via JS if not passed from backend
+    if (!document.querySelector('input[name="date"]').value) {
+        document.querySelector('input[name="date"]').valueAsDate = new Date();
+    }
+</script>
 {% endblock %}

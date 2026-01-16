@@ -361,7 +361,7 @@ async def view_draft(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
             await query.edit_message_text(
                 f"📋 مسودة الخطبة:\n"
                 f"━━━━━━━━━━━━━━━\n"
-                f"📅 التاريخ: {khutba.date.strftime('%Y-%m-%d')}\n"
+                f"📅 التاريخ: {format_date(khutba.date)}\n"
                 f"📝 العنوان: {khutba.title_ar}\n"
                 f"📖 الملخص: {khutba.summary_ar}\n\n"
                 f"النص:\n{text_preview}",

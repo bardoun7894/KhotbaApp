@@ -1,6 +1,7 @@
 from .inline_keyboards import (
     get_language_keyboard,
     get_dates_keyboard,
+    get_mosques_keyboard,
     get_view_type_keyboard,
     get_khatib_menu_keyboard,
     get_confirm_keyboard,
@@ -12,11 +13,13 @@ from .inline_keyboards import (
     get_pagination_keyboard,
     get_khatib_management_keyboard,
     get_khatibs_list_keyboard,
+    get_month_calendar_keyboard,
 )
 
 __all__ = [
     "get_language_keyboard",
     "get_dates_keyboard",
+    "get_mosques_keyboard",
     "get_view_type_keyboard",
     "get_khatib_menu_keyboard",
     "get_confirm_keyboard",
@@ -28,4 +31,5 @@ __all__ = [
     "get_pagination_keyboard",
     "get_khatib_management_keyboard",
     "get_khatibs_list_keyboard",
+    "get_month_calendar_keyboard",
 ]

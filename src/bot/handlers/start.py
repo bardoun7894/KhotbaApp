@@ -1,8 +1,9 @@
 from telegram import Update
 from telegram.ext import ContextTypes, CommandHandler
+from sqlalchemy import select
 
-from src.bot.keyboards import get_khatib_menu_keyboard, get_language_keyboard
-from src.models import AsyncSessionLocal
+from src.bot.keyboards import get_khatib_menu_keyboard, get_mosques_keyboard
+from src.models import AsyncSessionLocal, Mosque
 from src.services import KhatibService
 from src.config import SUPER_ADMIN_ID
 
@@ -28,12 +29,16 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             reply_markup=get_khatib_menu_keyboard(is_super_admin=is_super),
         )
     else:
-        # Musalli interface
+        # Musalli interface - show mosque selection first
+        async with AsyncSessionLocal() as session:
+            result = await session.execute(select(Mosque).order_by(Mosque.name))
+            mosques = result.scalars().all()
+        
         await update.message.reply_text(
             "مرحباً بك في بوت خطب الجمعة! 🕌\n\n"
             "Welcome to the Friday Sermon Bot!\n\n"
-            "اختر لغتك المفضلة / Choose your language:",
-            reply_markup=get_language_keyboard(),
+            "اختر المسجد / Select your mosque:",
+            reply_markup=get_mosques_keyboard(mosques),
         )
 
 

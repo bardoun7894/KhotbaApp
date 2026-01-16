@@ -3,118 +3,189 @@
 {% block title %}{{ khutba.title_ar[:30] }}{% endblock %}
 
 {% block content %}
-<div class="mb-4">
-    <a href="/khutbas" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-right me-2"></i> العودة للقائمة
-    </a>
-</div>
-
-{% if request.query_params.get('published') %}
-<div class="alert alert-success alert-dismissible fade show">
-    <i class="bi bi-check-circle me-2"></i> تم نشر الخطبة بنجاح
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-{% endif %}
-
-{% if request.query_params.get('unpublished') %}
-<div class="alert alert-warning alert-dismissible fade show">
-    <i class="bi bi-pause-circle me-2"></i> تم إلغاء نشر الخطبة
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-{% endif %}
-
-<div class="card mb-4">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <span>
-            {% if khutba.status.value == 'published' %}
-            <span class="badge badge-published me-2">منشورة</span>
-            {% else %}
-            <span class="badge badge-draft me-2">مسودة</span>
-            {% endif %}
-            {{ khutba.date.strftime('%Y-%m-%d') }}
-        </span>
-        <div>
-            {% if khutba.status.value == 'published' %}
-            <form action="/khutbas/{{ khutba.id }}/unpublish" method="POST" class="d-inline">
-                <button type="submit" class="btn btn-sm btn-outline-warning">
-                    <i class="bi bi-pause-circle"></i> إلغاء النشر
-                </button>
-            </form>
-            {% else %}
-            <form action="/khutbas/{{ khutba.id }}/publish" method="POST" class="d-inline">
-                <button type="submit" class="btn btn-sm btn-success">
-                    <i class="bi bi-check-circle"></i> نشر
-                </button>
-            </form>
-            {% endif %}
-            <form action="/khutbas/{{ khutba.id }}/delete" method="POST" class="d-inline"
-                  onsubmit="return confirm('هل أنت متأكد من حذف هذه الخطبة؟ لا يمكن التراجع عن هذا الإجراء.')">
-                <button type="submit" class="btn btn-sm btn-outline-danger">
-                    <i class="bi bi-trash"></i> حذف
-                </button>
-            </form>
-        </div>
+<div class="mb-6 flex justify-between items-center">
+    <div class="flex items-center gap-4">
+        <a href="/khutbas"
+            class="p-2 bg-white rounded-lg hover:bg-gray-50 text-gray-600 transition-colors duration-200">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3">
+                </path>
+            </svg>
+        </a>
+        <h1 class="text-2xl font-bold text-gray-800">تفاصيل الخطبة</h1>
     </div>
-    <div class="card-body">
-        <h3>{{ khutba.title_ar }}</h3>
 
-        {% if khutba.summary_ar %}
-        <div class="mt-4">
-            <h5><i class="bi bi-file-text me-2"></i> الملخص</h5>
-            <p class="text-muted">{{ khutba.summary_ar }}</p>
-        </div>
+    <div class="flex gap-2">
+        {% if khutba.status.value == 'published' %}
+        <form action="/khutbas/{{ khutba.id }}/unpublish" method="POST" class="inline">
+            <button type="submit"
+                class="px-4 py-2 bg-yellow-100 text-yellow-700 rounded-lg hover:bg-yellow-200 transition-colors duration-200 font-medium flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                إلغاء النشر
+            </button>
+        </form>
+        {% else %}
+        <form action="/khutbas/{{ khutba.id }}/publish" method="POST" class="inline">
+            <button type="submit"
+                class="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors duration-200 font-medium flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                نشر
+            </button>
+        </form>
         {% endif %}
 
-        <div class="mt-4">
-            <h5><i class="bi bi-journal-text me-2"></i> النص الكامل</h5>
-            <div class="bg-light p-3 rounded" style="white-space: pre-wrap; max-height: 400px; overflow-y: auto;">{{ khutba.text_ar }}</div>
-        </div>
+        <form action="/khutbas/{{ khutba.id }}/delete" method="POST" class="inline"
+            onsubmit="return confirm('هل أنت متأكد من حذف هذه الخطبة؟ لا يمكن التراجع عن هذا الإجراء.')">
+            <button type="submit"
+                class="px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors duration-200 font-medium flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                    </path>
+                </svg>
+                حذف
+            </button>
+        </form>
     </div>
 </div>
 
-<!-- Translations -->
-{% if khutba.translations %}
-<div class="card">
-    <div class="card-header">
-        <i class="bi bi-translate me-2"></i> الترجمات ({{ khutba.translations|length }})
-    </div>
-    <div class="card-body">
-        <div class="accordion" id="translationsAccordion">
-            {% for trans in khutba.translations %}
-            <div class="accordion-item">
-                <h2 class="accordion-header">
-                    <button class="accordion-button collapsed" type="button"
-                            data-bs-toggle="collapse" data-bs-target="#trans{{ trans.id }}">
-                        {{ trans.language_code|upper }} - {{ trans.title_translated or 'بدون عنوان' }}
-                    </button>
-                </h2>
-                <div id="trans{{ trans.id }}" class="accordion-collapse collapse"
-                     data-bs-parent="#translationsAccordion">
-                    <div class="accordion-body">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Main Content -->
+    <div class="lg:col-span-2 space-y-8">
+        <!-- Khutba Details -->
+        <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+            <div class="p-8">
+                <div class="flex items-center gap-3 mb-4">
+                    <span
+                        class="px-3 py-1 text-sm font-semibold rounded-full {{ 'bg-green-100 text-green-800' if khutba.status.value == 'published' else 'bg-gray-100 text-gray-800' }}">
+                        {{ 'منشورة' if khutba.status.value == 'published' else 'مسودة' }}
+                    </span>
+                    <span class="text-gray-500 text-sm flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                            </path>
+                        </svg>
+                        {{ khutba.date | hijri_date }}
+                    </span>
+                </div>
+
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 leading-relaxed">{{ khutba.title_ar }}</h2>
+
+                {% if khutba.summary_ar %}
+                <div class="bg-teal-50 rounded-xl p-6 mb-8 border border-teal-100">
+                    <h3 class="text-teal-800 font-bold mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                            </path>
+                        </svg>
+                        ملخص الخطبة
+                    </h3>
+                    <div class="text-teal-900 leading-relaxed whitespace-pre-wrap">{{ khutba.summary_ar }}</div>
+                </div>
+                {% endif %}
+
+                <div
+                    class="prose max-w-none text-gray-800 leading-loose mx-auto whitespace-pre-wrap font-arabic-classic text-lg">
+                    {{ khutba.text_ar }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Translations -->
+        {% if khutba.translations %}
+        <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+            <div class="px-8 py-6 border-b border-gray-100">
+                <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                    <svg class="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129">
+                        </path>
+                    </svg>
+                    الترجمات المتاحة
+                </h3>
+            </div>
+            <div class="divide-y divide-gray-100">
+                {% for trans in khutba.translations %}
+                <details class="group">
+                    <summary
+                        class="flex justify-between items-center font-medium cursor-pointer list-none p-6 hover:bg-gray-50 transition-colors duration-200">
+                        <span class="flex items-center gap-3">
+                            <span
+                                class="w-8 h-8 flex items-center justify-center bg-blue-100 text-blue-700 rounded-lg text-sm font-bold uppercase">
+                                {{ trans.language_code }}
+                            </span>
+                            <span class="text-gray-900">{{ trans.title_translated or 'بدون عنوان' }}</span>
+                        </span>
+                        <span class="transition group-open:rotate-180">
+                            <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor"
+                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24"
+                                width="24">
+                                <path d="M6 9l6 6 6-6"></path>
+                            </svg>
+                        </span>
+                    </summary>
+                    <div class="text-gray-600 mt-3 group-open:animate-fadeIn px-6 pb-6 dir-ltr" dir="ltr">
                         {% if trans.summary_translated %}
-                        <div class="mb-3">
-                            <strong>الملخص:</strong>
-                            <p class="text-muted">{{ trans.summary_translated }}</p>
+                        <div class="mb-4 bg-gray-50 p-4 rounded-lg">
+                            <strong class="block text-gray-900 mb-2">Summary:</strong>
+                            <p>{{ trans.summary_translated }}</p>
                         </div>
                         {% endif %}
-                        <div>
-                            <strong>النص الكامل:</strong>
-                            <div class="bg-light p-3 rounded mt-2"
-                                 style="white-space: pre-wrap; max-height: 300px; overflow-y: auto;">{{ trans.text_full_translated }}</div>
-                        </div>
+                        <div class="whitespace-pre-wrap font-sans text-base leading-relaxed">{{
+                            trans.text_full_translated }}</div>
+                    </div>
+                </details>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Metadata Panel -->
+    <div class="space-y-6">
+        <div class="bg-white rounded-2xl shadow-lg p-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">معلومات إضافية</h3>
+            <div class="space-y-4">
+                <div>
+                    <span class="text-gray-500 text-sm block mb-1">المسجد</span>
+                    <div class="font-medium text-gray-900 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                            </path>
+                        </svg>
+                        {{ khutba.mosque.name if khutba.mosque else 'غير محدد' }}
+                    </div>
+                </div>
+                <div>
+                    <span class="text-gray-500 text-sm block mb-1">تاريخ الإنشاء</span>
+                    <div class="font-medium text-gray-900">
+                        {{ khutba.created_at.strftime('%Y-%m-%d %H:%M') }}
+                    </div>
+                </div>
+                <div>
+                    <span class="text-gray-500 text-sm block mb-1">عدد الترجمات</span>
+                    <div class="font-medium text-gray-900">
+                        {{ khutba.translations|length }} لغات
+                    </div>
+                </div>
+                <div>
+                    <span class="text-gray-500 text-sm block mb-1">رابط المشاركة</span>
+                    <div
+                        class="flex items-center gap-2 bg-gray-50 p-2 rounded border text-sm text-gray-600 dir-ltr font-mono select-all">
+                        https://app.khotba.com/k/{{ khutba.id }}
                     </div>
                 </div>
             </div>
-            {% endfor %}
         </div>
     </div>
 </div>
-{% else %}
-<div class="card">
-    <div class="card-body text-center text-muted py-4">
-        <i class="bi bi-translate" style="font-size: 32px;"></i>
-        <p class="mt-2">لا توجد ترجمات لهذه الخطبة</p>
-    </div>
-</div>
-{% endif %}
 {% endblock %}

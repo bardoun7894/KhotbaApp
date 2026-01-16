@@ -1,42 +1,52 @@
 """FastAPI Web Dashboard for KhotbaApp."""
 import os
-from datetime import datetime
+from datetime import datetime, date
 from typing import Optional
 
-from fastapi import FastAPI, Request, Form, Depends, HTTPException
+from fastapi import FastAPI, Request, Form, Depends, HTTPException, BackgroundTasks
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from sqlalchemy import select, func
 
 from src.models import AsyncSessionLocal, Khutba, KhutbaStatus, AuthorizedKhatib
 from src.services import KhatibService, KhutbaService
 from src.config import SUPER_ADMIN_ID, KHATIB_USER_IDS
 
+# Import shared dependencies
+from src.web.dependencies import templates, is_authenticated, get_session_id, sessions, ADMIN_PASSWORD
+from hijri_converter import Gregorian
+
+def hijri_date_filter(date_obj):
+    """Format date with Hijri conversion."""
+    if not date_obj:
+        return ""
+    try:
+        d = date_obj
+        if isinstance(d, datetime):
+            d = d.date()
+        
+        h_date = Gregorian(d.year, d.month, d.day).to_hijri()
+        return f"{d.strftime('%Y-%m-%d')} ({h_date.day}/{h_date.month}/{h_date.year} هـ)"
+    except Exception:
+        if hasattr(date_obj, 'strftime'):
+            return date_obj.strftime('%Y-%m-%d')
+        return str(date_obj)
+
+templates.env.filters["hijri_date"] = hijri_date_filter
+
 app = FastAPI(title="KhotbaApp Dashboard", docs_url=None, redoc_url=None)
+
+# Import routes AFTER app is created
+from src.web.routes import mosques, progress
+
+app.include_router(mosques.router)
+app.include_router(progress.router)
 
 # Get the directory of this file
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
 
 # Mount static files
 app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
-
-
-# Simple session-based auth (in production, use proper auth)
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "khotba2024")
-sessions = {}
-
-
-def get_session_id(request: Request) -> Optional[str]:
-    """Get session ID from cookie."""
-    return request.cookies.get("session_id")
-
-
-def is_authenticated(request: Request) -> bool:
-    """Check if user is authenticated."""
-    session_id = get_session_id(request)
-    return session_id in sessions
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -60,10 +70,48 @@ async def home(request: Request):
         khatib_count = (khatib_count or 0) + len(KHATIB_USER_IDS)
 
         # Recent khutbas
+        from sqlalchemy.orm import selectinload
         result = await session.execute(
-            select(Khutba).order_by(Khutba.created_at.desc()).limit(5)
+            select(Khutba)
+            .options(selectinload(Khutba.translations), selectinload(Khutba.mosque))
+            .order_by(Khutba.created_at.desc())
+            .limit(5)
         )
         recent_khutbas = result.scalars().all()
+
+        # Chart Data: Khutbas per month (last 6 months)
+        from sqlalchemy import text
+        chart_query = text("""
+            SELECT 
+                TO_CHAR(date, 'YYYY-MM') as month,
+                COUNT(*) as count
+            FROM khutbas
+            WHERE date >= CURRENT_DATE - INTERVAL '6 months'
+            GROUP BY month
+            ORDER BY month ASC
+        """)
+        chart_result = await session.execute(chart_query)
+        chart_data_rows = chart_result.fetchall()
+        
+        # Convert to dict for easy lookup
+        data_map = {row[0]: row[1] for row in chart_data_rows}
+        
+        # Generate last 6 months list
+        chart_labels = []
+        chart_values = []
+        today = date.today()
+        for i in range(5, -1, -1):
+            d = today.replace(day=1)
+            # Handle month subtraction logic simply by going back month by month
+            # Or simpler:
+            m = today.month - i
+            y = today.year
+            if m <= 0:
+                m += 12
+                y -= 1
+            label = f"{y}-{m:02d}"
+            chart_labels.append(label)
+            chart_values.append(data_map.get(label, 0))
 
     return templates.TemplateResponse("dashboard.html", {
         "request": request,
@@ -71,6 +119,8 @@ async def home(request: Request):
         "published_count": published_count or 0,
         "khatib_count": khatib_count,
         "recent_khutbas": recent_khutbas,
+        "chart_labels": chart_labels,
+        "chart_values": chart_values,
     })
 
 
@@ -198,14 +248,85 @@ async def khutbas_list(request: Request):
         return RedirectResponse(url="/login", status_code=302)
 
     async with AsyncSessionLocal() as session:
+        from sqlalchemy.orm import selectinload
         result = await session.execute(
-            select(Khutba).order_by(Khutba.date.desc()).limit(50)
+            select(Khutba)
+            .options(selectinload(Khutba.mosque))
+            .order_by(Khutba.date.desc())
+            .limit(50)
         )
         khutbas = result.scalars().all()
 
     return templates.TemplateResponse("khutbas.html", {
         "request": request,
         "khutbas": khutbas,
+    })
+
+
+async def background_create_khutba(job_id: str, title_ar: str, text_ar: str, khutba_date: date, khatib_id: int):
+    """Background task to create khutba with AI."""
+    async with AsyncSessionLocal() as session:
+        service = KhutbaService(session)
+        try:
+            await service.create_khutba(
+                title_ar=title_ar,
+                text_ar=text_ar,
+                khutba_date=khutba_date,
+                khatib_id=khatib_id,
+                publish=False,
+                job_id=job_id
+            )
+        except Exception as e:
+            print(f"Error in background task: {e}")
+            # Error is already handled/logged in service via failing the job
+
+
+@app.post("/khutbas/add")
+async def add_khutba(
+    request: Request,
+    background_tasks: BackgroundTasks,
+    title: str = Form(...),
+    text: str = Form(...),
+    date_str: str = Form(..., alias="date"),
+):
+    """Handle adding a new Khutba."""
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login", status_code=302)
+
+    import uuid
+    job_id = str(uuid.uuid4())
+    
+    # Parse date
+    try:
+        khutba_date = datetime.strptime(date_str, "%Y-%m-%d").date()
+    except ValueError:
+        return RedirectResponse(url="/khutbas?error=invalid_date", status_code=302)
+
+    # Use a specific Khatib ID (e.g., current user or super admin)
+    # Since we have simplistic auth, we'll use SUPER_ADMIN_ID or 0
+    khatib_id = SUPER_ADMIN_ID or 0  # 0 indicates Web Admin
+
+    background_tasks.add_task(
+        background_create_khutba,
+        job_id=job_id,
+        title_ar=title,
+        text_ar=text,
+        khutba_date=khutba_date,
+        khatib_id=khatib_id
+    )
+
+    return RedirectResponse(url=f"/progress/{job_id}", status_code=302)
+
+
+@app.get("/progress/{job_id}", response_class=HTMLResponse)
+async def view_progress(request: Request, job_id: str):
+    """View progress page."""
+    if not is_authenticated(request):
+        return RedirectResponse(url="/login", status_code=302)
+        
+    return templates.TemplateResponse("progress.html", {
+        "request": request,
+        "job_id": job_id
     })
 
 

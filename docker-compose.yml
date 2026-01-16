@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # Telegram Bot Service
+  bot:
+    build: .
+    container_name: khotbaapp-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://khotba:khotba123@db:5432/khotbadb
+
+  # Web Dashboard Service
+  web:
+    build: .
+    container_name: khotbaapp-web
+    restart: unless-stopped
+    command: python run_web.py
+    env_file:
+      - .env
+    ports:
+      - "8080:8000"
+    volumes:
+      - ./data:/app/data
+      - ./src:/app/src
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://khotba:khotba123@db:5432/khotbadb
+
+  # PostgreSQL Database Service
+  db:
+    image: postgres:15-alpine
+    container_name: khotbaapp-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=khotbadb
+      - POSTGRES_USER=khotba
+      - POSTGRES_PASSWORD=khotba123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+
+volumes:
+  postgres_data:

@@ -84,24 +84,137 @@ def get_dates_keyboard(dates: List[date], lang_code: str) -> InlineKeyboardMarku
     return InlineKeyboardMarkup(buttons)
 
 
+def get_mosques_keyboard(mosques: list) -> InlineKeyboardMarkup:
+    """Create mosque selection keyboard for Musalli."""
+    buttons = []
+    
+    for mosque in mosques:
+        buttons.append([
+            InlineKeyboardButton(
+                f"🕌 {mosque.name}",
+                callback_data=f"mosque:{mosque.id}"
+            )
+        ])
+    
+    if not mosques:
+        buttons.append([
+            InlineKeyboardButton("لا توجد مساجد مسجلة", callback_data="ignore")
+        ])
+    
+    return InlineKeyboardMarkup(buttons)
+
+
+from src.models import Khutba
+from hijri_converter import Gregorian
+from src.bot.utils import format_date_short
+
+# ... (Previous constants)
+
+def get_month_calendar_keyboard(
+    year: int, 
+    month: int, 
+    lang_code: str = "ar",
+    highlight_dates: List[date] = None
+) -> InlineKeyboardMarkup:
+    """Create a month view calendar keyboard."""
+    if highlight_dates is None:
+        highlight_dates = []
+        
+    # Hijri conversion for header
+    h_date = Gregorian(year, month, 15).to_hijri() # Mid-month approx
+    h_month_name = h_date.month_name(lang_code)
+    g_month_name = calendar.month_name[month]
+    
+    header_text = f"{g_month_name} {year} / {h_month_name} {h_date.year}"
+    
+    buttons = []
+    # Header
+    buttons.append([InlineKeyboardButton(header_text, callback_data="ignore")])
+    
+    # Weekdays header
+    weekdays_ar = ["ن", "ث", "ر", "خ", "ج", "س", "ح"]
+    weekdays_en = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+    days_header = weekdays_ar if lang_code == "ar" else weekdays_en
+    buttons.append([InlineKeyboardButton(d, callback_data="ignore") for d in days_header])
+    
+    # Days grid
+    cal = calendar.monthcalendar(year, month)
+    for week in cal:
+        row = []
+        for day in week:
+            if day == 0:
+                row.append(InlineKeyboardButton(" ", callback_data="ignore"))
+                continue
+                
+            d_obj = date(year, month, day)
+            is_highlighted = d_obj in highlight_dates
+            
+            if is_highlighted:
+                text = f"✅ {day}"
+            else:
+                text = str(day)
+                
+            row.append(
+                InlineKeyboardButton(
+                    text, 
+                    callback_data=f"musalli_cal:day:{year}:{month}:{day}:{lang_code}"
+                )
+            )
+        buttons.append(row)
+        
+    # Navigation
+    nav_row = []
+    
+    # Prev Month
+    prev_m = month - 1
+    prev_y = year
+    if prev_m < 1:
+        prev_m = 12
+        prev_y -= 1
+    nav_row.append(InlineKeyboardButton("<<", callback_data=f"musalli_cal:nav:{prev_y}:{prev_m}:{lang_code}"))
+    
+    # Next Month
+    next_m = month + 1
+    next_y = year
+    if next_m > 12:
+        next_m = 1
+        next_y += 1
+    nav_row.append(InlineKeyboardButton(">>", callback_data=f"musalli_cal:nav:{next_y}:{next_m}:{lang_code}"))
+    
+    buttons.append(nav_row)
+    
+    # Back button
+    back_text = "⬅️ رجوع" if lang_code == "ar" else "⬅️ Back"
+    buttons.append([InlineKeyboardButton(back_text, callback_data="back:lang")])
+    
+    return InlineKeyboardMarkup(buttons)
+
 def get_view_type_keyboard(
-    khutba_id: int, lang_code: str
+    khutba_id: int, 
+    lang_code: str,
+    google_cal_url: str = None
 ) -> InlineKeyboardMarkup:
     """Create view type selection keyboard (summary/full text)."""
     if lang_code == "ar":
         summary_text = "📝 ملخص سريع"
         full_text = "📖 النص الكامل"
         back_text = "⬅️ رجوع"
+        cal_text = "📅 إضافة للتقويم"
     else:
         summary_text = "📝 Quick Summary"
         full_text = "📖 Full Text"
         back_text = "⬅️ Back"
+        cal_text = "📅 Add to Calendar"
 
     buttons = [
         [InlineKeyboardButton(summary_text, callback_data=f"view:summary:{khutba_id}:{lang_code}")],
         [InlineKeyboardButton(full_text, callback_data=f"view:full:{khutba_id}:{lang_code}")],
-        [InlineKeyboardButton(back_text, callback_data=f"back:dates:{lang_code}")],
     ]
+    
+    if google_cal_url:
+        buttons.append([InlineKeyboardButton(cal_text, url=google_cal_url)])
+        
+    buttons.append([InlineKeyboardButton(back_text, callback_data=f"back:dates:{lang_code}")])
     return InlineKeyboardMarkup(buttons)
 
 

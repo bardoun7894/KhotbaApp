@@ -22,14 +22,26 @@ class KhutbaService:
         khutba_date: date,
         khatib_id: int,
         publish: bool = False,
+        job_id: Optional[str] = None,
     ) -> Khutba:
         """Create a new khutba with AI-generated summary and translations."""
-        # Process with AI
-        ai_result = await self.ai_service.process_khutba(
-            title_ar=title_ar,
-            text_ar=text_ar,
-            target_languages=SUPPORTED_LANGUAGES,
-        )
+        from src.services.progress_service import progress_service
+        
+        if job_id:
+            progress_service.start_job(job_id)
+
+        try:
+            # Process with AI
+            ai_result = await self.ai_service.process_khutba(
+                title_ar=title_ar,
+                text_ar=text_ar,
+                target_languages=SUPPORTED_LANGUAGES,
+                job_id=job_id
+            )
+        except Exception as e:
+            if job_id:
+                progress_service.fail_job(job_id, str(e))
+            raise e
 
         # Create khutba
         khutba = Khutba(
@@ -57,6 +69,11 @@ class KhutbaService:
             self.session.add(translation)
 
         await self.session.commit()
+
+        if job_id:
+            from src.services.progress_service import progress_service
+            progress_service.complete_job(job_id, khutba.id)
+
         return khutba
 
     async def publish_khutba(self, khutba_id: int) -> Optional[Khutba]:
@@ -96,7 +113,7 @@ class KhutbaService:
         """Get a khutba with all its translations."""
         result = await self.session.execute(
             select(Khutba)
-            .options(selectinload(Khutba.translations))
+            .options(selectinload(Khutba.translations), selectinload(Khutba.mosque))
             .where(Khutba.id == khutba_id)
         )
         return result.scalar_one_or_none()
@@ -113,26 +130,33 @@ class KhutbaService:
         )
         return result.scalar_one_or_none()
 
-    async def get_published_dates(self) -> List[date]:
-        """Get all dates that have published khutbas."""
+    async def get_published_dates(self, mosque_id: int = None) -> List[date]:
+        """Get all dates that have published khutbas, optionally filtered by mosque."""
+        query = select(Khutba.date).where(Khutba.status == KhutbaStatus.PUBLISHED)
+        
+        if mosque_id:
+            query = query.where(Khutba.mosque_id == mosque_id)
+            
         result = await self.session.execute(
-            select(Khutba.date)
-            .where(Khutba.status == KhutbaStatus.PUBLISHED)
-            .distinct()
-            .order_by(Khutba.date.desc())
+            query.distinct().order_by(Khutba.date.desc())
         )
         return [row[0] for row in result.all()]
 
-    async def get_khutba_by_date(self, khutba_date: date) -> Optional[Khutba]:
-        """Get published khutba by date (returns most recent if multiple)."""
-        result = await self.session.execute(
+    async def get_khutba_by_date(self, khutba_date: date, mosque_id: int = None) -> Optional[Khutba]:
+        """Get published khutba by date, optionally filtered by mosque."""
+        query = (
             select(Khutba)
             .options(selectinload(Khutba.translations))
             .where(
                 Khutba.date == khutba_date,
                 Khutba.status == KhutbaStatus.PUBLISHED,
             )
-            .order_by(Khutba.published_at.desc())
-            .limit(1)
+        )
+        
+        if mosque_id:
+            query = query.where(Khutba.mosque_id == mosque_id)
+            
+        result = await self.session.execute(
+            query.order_by(Khutba.published_at.desc()).limit(1)
         )
         return result.scalar_one_or_none()

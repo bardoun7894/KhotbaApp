@@ -1,5 +1,6 @@
 from .base import Base, async_engine, AsyncSessionLocal, init_db
 from .khutba import Khutba, KhutbaTranslation, KhutbaStatus, AuthorizedKhatib
+from .mosque import Mosque
 
 __all__ = [
     "Base",
@@ -10,4 +11,5 @@ __all__ = [
     "KhutbaTranslation",
     "KhutbaStatus",
     "AuthorizedKhatib",
+    "Mosque",
 ]

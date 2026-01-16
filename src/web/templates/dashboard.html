@@ -3,83 +3,143 @@
 {% block title %}لوحة التحكم{% endblock %}
 
 {% block content %}
-<h2 class="mb-4">لوحة التحكم</h2>
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-2">لوحة التحكم</h1>
+    <p class="text-gray-600">مرحباً بك في نظام إدارة خطب الجمعة</p>
+</div>
 
 <!-- Stats Cards -->
-<div class="row mb-4">
-    <div class="col-md-4 mb-3">
-        <div class="card stat-card">
-            <div class="d-flex align-items-center">
-                <div class="icon bg-primary text-white">
-                    <i class="bi bi-journal-text"></i>
-                </div>
-                <div class="me-3">
-                    <div class="number text-primary">{{ khutba_count }}</div>
-                    <div class="text-muted">إجمالي الخطب</div>
-                </div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <!-- Total Khutbas -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 transform hover:scale-105 transition-transform duration-200">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-500 text-sm font-semibold mb-1">إجمالي الخطب</p>
+                <p class="text-4xl font-bold text-teal-600">{{ khutba_count }}</p>
+            </div>
+            <div class="bg-teal-100 p-4 rounded-xl">
+                <svg class="w-8 h-8 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                    </path>
+                </svg>
             </div>
         </div>
     </div>
-    <div class="col-md-4 mb-3">
-        <div class="card stat-card">
-            <div class="d-flex align-items-center">
-                <div class="icon bg-success text-white">
-                    <i class="bi bi-check-circle"></i>
-                </div>
-                <div class="me-3">
-                    <div class="number text-success">{{ published_count }}</div>
-                    <div class="text-muted">خطب منشورة</div>
-                </div>
+
+    <!-- Published Khutbas -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 transform hover:scale-105 transition-transform duration-200">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-500 text-sm font-semibold mb-1">خطب منشورة</p>
+                <p class="text-4xl font-bold text-green-600">{{ published_count }}</p>
+            </div>
+            <div class="bg-green-100 p-4 rounded-xl">
+                <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
             </div>
         </div>
     </div>
-    <div class="col-md-4 mb-3">
-        <div class="card stat-card">
-            <div class="d-flex align-items-center">
-                <div class="icon bg-info text-white">
-                    <i class="bi bi-people"></i>
-                </div>
-                <div class="me-3">
-                    <div class="number text-info">{{ khatib_count }}</div>
-                    <div class="text-muted">الخطباء</div>
-                </div>
+
+    <!-- Khatibs -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 transform hover:scale-105 transition-transform duration-200">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-500 text-sm font-semibold mb-1">الخطباء</p>
+                <p class="text-4xl font-bold text-blue-600">{{ khatib_count }}</p>
+            </div>
+            <div class="bg-blue-100 p-4 rounded-xl">
+                <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                    </path>
+                </svg>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Recent Khutbas -->
-<div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <span><i class="bi bi-clock-history me-2"></i> آخر الخطب</span>
-        <a href="/khutbas" class="btn btn-sm btn-outline-primary">عرض الكل</a>
+<!-- Charts Section -->
+<div class="bg-white rounded-2xl shadow-lg p-6 mb-8 transform hover:scale-[1.01] transition-transform duration-200">
+    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+        <svg class="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+            </path>
+        </svg>
+        نشاط الخطب (آخر 6 أشهر)
+    </h3>
+    <div class="h-80 w-full">
+        <canvas id="khutbasChart"></canvas>
     </div>
-    <div class="card-body p-0">
+</div>
+
+<!-- Recent Khutbas -->
+<div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+        <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+            <svg class="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            آخر الخطب
+        </h2>
+        <a href="/khutbas"
+            class="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors duration-200 text-sm font-semibold">
+            عرض الكل
+        </a>
+    </div>
+
+    <div class="overflow-x-auto">
         {% if recent_khutbas %}
-        <table class="table table-hover mb-0">
-            <thead>
+        <table class="w-full">
+            <thead class="bg-gray-50">
                 <tr>
-                    <th>التاريخ</th>
-                    <th>العنوان</th>
-                    <th>الحالة</th>
-                    <th></th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        التاريخ</th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        العنوان</th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">الحالة
+                    </th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        إجراءات</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-gray-200">
                 {% for khutba in recent_khutbas %}
-                <tr>
-                    <td>{{ khutba.date.strftime('%Y-%m-%d') }}</td>
-                    <td>{{ khutba.title_ar[:50] }}{% if khutba.title_ar|length > 50 %}...{% endif %}</td>
-                    <td>
+                <tr class="hover:bg-gray-50 transition-colors duration-150">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                        {{ khutba.date | hijri_date }}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-900 font-medium">
+                        {{ khutba.title_ar[:60] }}{% if khutba.title_ar|length > 60 %}...{% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
                         {% if khutba.status.value == 'published' %}
-                        <span class="badge badge-published">منشورة</span>
+                        <span
+                            class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                            منشورة
+                        </span>
                         {% else %}
-                        <span class="badge badge-draft">مسودة</span>
+                        <span
+                            class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                            مسودة
+                        </span>
                         {% endif %}
                     </td>
-                    <td>
-                        <a href="/khutbas/{{ khutba.id }}" class="btn btn-sm btn-outline-secondary">
-                            <i class="bi bi-eye"></i>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <a href="/khutbas/{{ khutba.id }}"
+                            class="inline-flex items-center px-3 py-2 bg-teal-100 text-teal-700 rounded-lg hover:bg-teal-200 transition-colors duration-200">
+                            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                                </path>
+                            </svg>
+                            عرض
                         </a>
                     </td>
                 </tr>
@@ -87,11 +147,63 @@
             </tbody>
         </table>
         {% else %}
-        <div class="text-center py-5 text-muted">
-            <i class="bi bi-journal-x" style="font-size: 48px;"></i>
-            <p class="mt-3">لا توجد خطب بعد</p>
+        <div class="text-center py-16">
+            <svg class="mx-auto w-16 h-16 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                </path>
+            </svg>
+            <p class="text-gray-500 text-lg">لا توجد خطب بعد</p>
+            <p class="text-gray-400 text-sm mt-2">ابدأ بإضافة خطبة جديدة من خلال بوت التليجرام</p>
         </div>
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('khutbasChart').getContext('2d');
+    const chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ chart_labels | tojson }},
+    datasets: [{
+        label: 'عدد الخطب',
+        data: {{ chart_values | tojson }},
+        backgroundColor: 'rgba(13, 148, 136, 0.2)',
+        borderColor: 'rgba(13, 148, 136, 1)',
+        borderWidth: 2,
+        borderRadius: 4,
+        hoverBackgroundColor: 'rgba(13, 148, 136, 0.4)'
+            }]
+        },
+    options: {
+        responsive: true,
+            maintainAspectRatio: false,
+                plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                    grid: {
+                    color: 'rgba(0, 0, 0, 0.05)'
+                },
+                ticks: {
+                    stepSize: 1
+                }
+            },
+            x: {
+                grid: {
+                    display: false
+                }
+            }
+        }
+    }
+    });
+</script>
 {% endblock %}

@@ -17,6 +17,7 @@ class Khutba(Base):
     __tablename__ = "khutbas"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    mosque_id: Mapped[Optional[int]] = mapped_column(ForeignKey("mosques.id"), nullable=True)
     date: Mapped[date] = mapped_column(Date, nullable=False)
     title_ar: Mapped[str] = mapped_column(String(500), nullable=False)
     text_ar: Mapped[str] = mapped_column(Text, nullable=False)
@@ -31,6 +32,7 @@ class Khutba(Base):
     translations: Mapped[List["KhutbaTranslation"]] = relationship(
         back_populates="khutba", cascade="all, delete-orphan"
     )
+    mosque: Mapped[Optional["Mosque"]] = relationship(back_populates="khutbas")
 
     def __repr__(self):
         return f"<Khutba(id={self.id}, date={self.date}, title={self.title_ar[:30]}...)>"
@@ -58,12 +60,15 @@ class AuthorizedKhatib(Base):
     __tablename__ = "authorized_khatibs"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    mosque_id: Mapped[Optional[int]] = mapped_column(ForeignKey("mosques.id"), nullable=True)
     telegram_user_id: Mapped[int] = mapped_column(BigInteger, unique=True, nullable=False)
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     username: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     added_by: Mapped[int] = mapped_column(BigInteger, nullable=False)
     added_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     is_active: Mapped[bool] = mapped_column(default=True)
+
+    mosque: Mapped[Optional["Mosque"]] = relationship(back_populates="khatibs")
 
     def __repr__(self):
         return f"<AuthorizedKhatib(id={self.id}, name={self.name}, tg_id={self.telegram_user_id})>"
